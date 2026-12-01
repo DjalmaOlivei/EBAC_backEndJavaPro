@@ -1,0 +1,9 @@
+br\com\ebac\memelandia\services\ServicoMensagemUsuario.class
+br\com\ebac\memelandia\config\Db2Config.class
+br\com\ebac\memelandia\MemelandiaApplication.class
+br\com\ebac\memelandia\controllers\ControllerUsuarios.class
+br\com\ebac\memelandia\entities\db2\Usuario.class
+br\com\ebac\memelandia\repositories\db2\RepositorioUsuario.class
+br\com\ebac\memelandia\services\ServicoUsuario.class
+br\com\ebac\memelandia\config\TopicConfigCriaUsuario.class
+br\com\ebac\memelandia\config\TopicConfigDeletaUsuario.class

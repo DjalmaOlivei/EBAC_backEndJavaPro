@@ -1,0 +1,13 @@
+br\com\ebac\memelandia\entities\db1\CategoriaMeme.class
+br\com\ebac\memelandia\feign\ClientUsuario.class
+br\com\ebac\memelandia\config\Db1Config.class
+br\com\ebac\memelandia\feign\ClientCategoria.class
+br\com\ebac\memelandia\config\TopicConfigCriaMeme.class
+br\com\ebac\memelandia\MemelandiaApplication.class
+br\com\ebac\memelandia\controllers\ControllerMeme.class
+br\com\ebac\memelandia\config\TopicConfigDeletaUsuario.class
+br\com\ebac\memelandia\services\ServicoDescoberta.class
+br\com\ebac\memelandia\services\ServicoMensagemCriaMeme.class
+br\com\ebac\memelandia\entities\db1\Meme.class
+br\com\ebac\memelandia\repositories\db1\RepositorioMeme.class
+br\com\ebac\memelandia\services\ServicoMeme.class
