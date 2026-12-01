@@ -17,7 +17,23 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-
+/*
+*
+*    Configurações do banco de dados mySQL:
+*
+*        salva neste banco os memes, suas Categorias de memes
+*        e seus relacionamentos
+*
+*       Repositório das entidades no pacote em JPA:
+*       br.com.ebac.memelandia.repositories.db1
+*
+*       pacote das entidades:
+*       br.com.ebac.memelandia.entities.db1
+*
+*       aplication-properties
+*       spring.db1.datasource
+*
+ */
 
 @Configuration 
 @EnableTransactionManagement 

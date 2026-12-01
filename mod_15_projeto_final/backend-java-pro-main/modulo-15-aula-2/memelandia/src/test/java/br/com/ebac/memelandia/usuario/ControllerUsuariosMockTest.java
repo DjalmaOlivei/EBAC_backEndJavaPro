@@ -2,11 +2,11 @@ package br.com.ebac.memelandia.usuario;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,6 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import br.com.ebac.memelandia.controllers.ControllerUsuarios;
 import br.com.ebac.memelandia.entities.db2.Usuario;
 import br.com.ebac.memelandia.services.ServicoUsuario;
+import br.com.ebac.memelandia.services.ServicoMensagemUsuario;
 
 /**
  * [Mocking Test] Testes unitários da camada Web (endpoints REST) do serviço de Usuários (MongoDB / db2).
@@ -56,6 +57,9 @@ class ControllerUsuariosMockTest {
     // Mock da camada de serviço injetada no ControllerUsuarios
     @MockBean
     private ServicoUsuario servicoUsuario;
+
+    @MockBean
+    private ServicoMensagemUsuario servicoMensagemCriaUsuario;
 
     /**
      * Método auxiliar para construir um documento Usuario válido (ID String do MongoDB).
@@ -123,22 +127,44 @@ class ControllerUsuariosMockTest {
     @Test
     @DisplayName("[Mocking Test] POST /usuario/usuarios - Deve cadastrar um novo usuário com status 200")
     void deveCriarNovoUsuarioComSucesso() throws Exception {
-        // Arrange: payload de entrada (sem ID) e documento salvo esperado (com ObjectId String gerado)
+        // Arrange: payload de entrada encaminhado para processamento assíncrono
         Usuario entrada = criarUsuarioExemplo(null, "Ana Costa", "ana@ebac.com.br");
-        Usuario salvo = criarUsuarioExemplo("65a1b2c3d4e5f60001000010", "Ana Costa", "ana@ebac.com.br");
-        when(servicoUsuario.novoUsuario(any(Usuario.class))).thenReturn(salvo);
 
-        // Act & Assert: envia POST com JSON no corpo e valida o usuário retornado na resposta
+        // Act & Assert: o endpoint publica a mensagem e não retorna o usuário persistido
         mockMvc.perform(post("/usuario/usuarios")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(entrada)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", is("65a1b2c3d4e5f60001000010")))
-                .andExpect(jsonPath("$.nome", is("Ana Costa")))
-                .andExpect(jsonPath("$.email", is("ana@ebac.com.br")))
-                .andExpect(jsonPath("$.dataCadastro", notNullValue()));
+                .andExpect(jsonPath("$").doesNotExist());
 
-        // Confirma que o serviço de criação foi acionado
-        verify(servicoUsuario, times(1)).novoUsuario(any(Usuario.class));
+        verify(servicoMensagemCriaUsuario, times(1)).enviarMensagemCriaUsuario(any(Usuario.class));
+    }
+
+    @Test
+    @DisplayName("GET /usuario/usuarios/{id} - busca um usuário")
+    void deveBuscarUsuarioPorId() throws Exception {
+        String id = "65a1b2c3d4e5f60001000010";
+        Usuario usuario = criarUsuarioExemplo(id, "Ana Costa", "ana@ebac.com.br");
+        when(servicoUsuario.buscaUsuarioPorId(id)).thenReturn(usuario);
+
+        mockMvc.perform(get("/usuario/usuarios/{id}", id)
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(id)))
+                .andExpect(jsonPath("$.nome", is("Ana Costa")))
+                .andExpect(jsonPath("$.email", is("ana@ebac.com.br")));
+
+        verify(servicoUsuario, times(1)).buscaUsuarioPorId(id);
+    }
+
+    @Test
+    @DisplayName("DELETE /usuario/usuarios/{id} - remove um usuário")
+    void deveExcluirUsuarioPorId() throws Exception {
+        String id = "65a1b2c3d4e5f60001000010";
+
+        mockMvc.perform(delete("/usuario/usuarios/{id}", id))
+                .andExpect(status().isOk());
+
+        verify(servicoUsuario, times(1)).deletaUsuarioPorId(id);
     }
 }

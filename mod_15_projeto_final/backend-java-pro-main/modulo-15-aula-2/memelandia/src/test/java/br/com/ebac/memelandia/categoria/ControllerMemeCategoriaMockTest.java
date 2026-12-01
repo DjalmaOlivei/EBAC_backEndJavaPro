@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -27,19 +28,20 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.ebac.memelandia.controllers.ControllerMemeCategoria;
 import br.com.ebac.memelandia.entities.db1.CategoriaMeme;
+import br.com.ebac.memelandia.services.ServicoMensagemCriaCategoria;
 import br.com.ebac.memelandia.services.ServicoMemeCategoria;
 
 /**
  * [Mocking Test] Testes unitários da camada Web (endpoints REST) do serviço de Categorias de Meme (MySQL / db1).
  *
  * Controller testado: {@link ControllerMemeCategoria}
- * Rota base: /memelandia
+ * Rota base: /categoria_meme
  *
  * Utiliza @WebMvcTest para isolar o controller e @MockBean para simular
  * o {@link ServicoMemeCategoria} sem depender do banco de dados MySQL.
  */
 @WebMvcTest(ControllerMemeCategoria.class)
-@DisplayName("[Mocking Test] Serviço de Categorias (MySQL) - Endpoints (/memelandia)")
+@DisplayName("[Mocking Test] Serviço de Categorias (MySQL) - Endpoints (/categoria_meme)")
 class ControllerMemeCategoriaMockTest {
 
     // Cliente de testes HTTP do Spring MVC
@@ -53,6 +55,9 @@ class ControllerMemeCategoriaMockTest {
     // Mock da camada de serviço de categorias
     @MockBean
     private ServicoMemeCategoria servicoMemeCategoria;
+
+    @MockBean
+    private ServicoMensagemCriaCategoria servicoMensagemCriaCategoria;
 
     /**
      * Método auxiliar para montar uma CategoriaMeme com a referência String do usuário (ID do MongoDB).
@@ -68,7 +73,7 @@ class ControllerMemeCategoriaMockTest {
     }
 
     /**
-     * Endpoint: GET /memelandia/categorias
+     * Endpoint: GET /categoria_meme/categorias
      * Objetivo: Verificar se a listagem de categorias retorna HTTP 200 e os dados esperados.
      */
     @Test
@@ -79,8 +84,8 @@ class ControllerMemeCategoriaMockTest {
         CategoriaMeme cat2 = criarCategoriaExemplo(2L, "Java", "Memes sobre JVM e Spring");
         when(servicoMemeCategoria.listaTodasCategorias()).thenReturn(List.of(cat1, cat2));
 
-        // Act & Assert: realiza GET /memelandia/categorias e valida status e payload JSON
-        mockMvc.perform(get("/memelandia/categorias")
+        // Act & Assert: realiza GET /categoria_meme/categorias e valida status e payload JSON
+        mockMvc.perform(get("/categoria_meme/categorias")
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
@@ -96,7 +101,7 @@ class ControllerMemeCategoriaMockTest {
     }
 
     /**
-     * Endpoint: GET /memelandia/categorias
+     * Endpoint: GET /categoria_meme/categorias
      * Objetivo: Verificar se o endpoint retorna lista vazia com status 200 quando não há categorias.
      */
     @Test
@@ -106,7 +111,7 @@ class ControllerMemeCategoriaMockTest {
         when(servicoMemeCategoria.listaTodasCategorias()).thenReturn(Collections.emptyList());
 
         // Act & Assert: verifica HTTP 200 e array JSON vazio
-        mockMvc.perform(get("/memelandia/categorias")
+        mockMvc.perform(get("/categoria_meme/categorias")
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
@@ -115,29 +120,47 @@ class ControllerMemeCategoriaMockTest {
     }
 
     /**
-     * Endpoint: POST /memelandia/categorias
+     * Endpoint: POST /categoria_meme/categorias
      * Objetivo: Verificar se a criação de uma nova categoria via JSON retorna HTTP 200 e a categoria salva.
      */
     @Test
     @DisplayName("[Mocking Test] POST /memelandia/categorias - Deve cadastrar uma nova categoria com status 200")
     void deveCriarNovaCategoriaComSucesso() throws Exception {
-        // Arrange: cria objeto de entrada e o resultado esperado após persistência
+        // Arrange: cria o objeto de entrada encaminhado para processamento assíncrono
         CategoriaMeme entrada = criarCategoriaExemplo(null, "Banco de Dados", "Memes sobre SQL");
-        CategoriaMeme salva = criarCategoriaExemplo(5L, "Banco de Dados", "Memes sobre SQL");
-        when(servicoMemeCategoria.novaCategoriaMeme(any(CategoriaMeme.class))).thenReturn(salva);
 
-        // Act & Assert: envia POST /memelandia/categorias e valida os campos retornados
-        mockMvc.perform(post("/memelandia/categorias")
+        // Act & Assert: o endpoint publica a mensagem e não retorna a categoria persistida
+        mockMvc.perform(post("/categoria_meme/categorias")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(entrada)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", is(5)))
-                .andExpect(jsonPath("$.nome", is("Banco de Dados")))
-                .andExpect(jsonPath("$.descricao", is("Memes sobre SQL")))
-                .andExpect(jsonPath("$.dataCadastro", is("2026-01-20")))
-                .andExpect(jsonPath("$.usuario", is("65a1b2c3d4e5f60001000001")));
+                .andExpect(jsonPath("$").doesNotExist());
 
-        // Garante que o método de persistência do serviço foi chamado
-        verify(servicoMemeCategoria, times(1)).novaCategoriaMeme(any(CategoriaMeme.class));
+        verify(servicoMensagemCriaCategoria, times(1)).enviarMensagem(any(CategoriaMeme.class));
+    }
+
+    @Test
+    @DisplayName("GET /categoria_meme/categoria/{id} - busca uma categoria")
+    void deveBuscarCategoriaPorId() throws Exception {
+        CategoriaMeme categoria = criarCategoriaExemplo(5L, "Java", "Memes sobre Java");
+        when(servicoMemeCategoria.buscaCategoriaPorId(5L)).thenReturn(categoria);
+
+        mockMvc.perform(get("/categoria_meme/categoria/{id}", 5L)
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id", is(5)))
+                .andExpect(jsonPath("$.nome", is("Java")))
+                .andExpect(jsonPath("$.descricao", is("Memes sobre Java")));
+
+        verify(servicoMemeCategoria, times(1)).buscaCategoriaPorId(5L);
+    }
+
+    @Test
+    @DisplayName("DELETE /categoria_meme/categoria/{id} - remove uma categoria")
+    void deveExcluirCategoriaPorId() throws Exception {
+        mockMvc.perform(delete("/categoria_meme/categoria/{id}", 5L))
+                .andExpect(status().isOk());
+
+        verify(servicoMemeCategoria, times(1)).deletaCategoriaPorId(5L);
     }
 }

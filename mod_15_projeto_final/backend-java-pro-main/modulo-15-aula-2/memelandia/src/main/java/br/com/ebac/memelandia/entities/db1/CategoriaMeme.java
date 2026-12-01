@@ -68,4 +68,14 @@ public class CategoriaMeme {
     public void setDataCadastro(Date dataCadastro) {
         this.dataCadastro = dataCadastro;
     }
+
+    public String toString() {
+        return "CategoriaMeme{" +
+                "id=" + id +
+                ", nome='" + nome + '\'' +
+                ", descricao='" + descricao + '\'' +
+                ", dataCadastro=" + dataCadastro +
+                ", usuario='" + usuario + '\'' +
+                '}';
+    }
 }

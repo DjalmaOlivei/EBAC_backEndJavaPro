@@ -14,12 +14,23 @@ import com.mongodb.MongoCredential;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 
-/**
- * Configuração do banco de dados NoSQL (MongoDB) para o pacote repositories.db2.
- *
- * Diferente do JPA/MySQL (Db2Config), o MongoDB não usa DataSource JDBC,
- * EntityManagerFactory nem Hibernate. Ele usa MongoClient + MongoDatabaseFactory + MongoTemplate.
+/*
+*
+*    Configurações do banco de dados MongoDB:
+*
+*        Salva uma user pool dos usuários da aplicação:
+*
+*       Repositório da entidade no pacote em mongoClient:
+*       br.com.ebac.memelandia.repositories.db2
+*
+*       pacote da entidade:
+*       br.com.ebac.memelandia.entities.db2
+*
+*       aplication-properties
+*       spring.db2.datasource
+*
  */
+
 @Configuration
 @EnableMongoRepositories(
         basePackages = "br.com.ebac.memelandia.repositories.db2",

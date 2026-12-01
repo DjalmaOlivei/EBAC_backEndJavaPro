@@ -34,8 +34,6 @@ public class Meme {
     @Column(name = "usuario_id", nullable = false)
     private String usuario;
 
-    public Meme() {}
-
     public String getUsuario() {
         return usuario;
     }
@@ -82,5 +80,16 @@ public class Meme {
 
     public void setDataCadastro(Date dataCadastro) {
         this.dataCadastro = dataCadastro;
+    }
+
+    public String toString() {
+        return "Meme{" +
+                "id=" + id +
+                ", nome='" + nome + '\'' +
+                ", descricao='" + descricao + '\'' +
+                ", dataCadastro=" + dataCadastro +
+                ", categoriaMeme=" + categoriaMeme +
+                ", usuario='" + usuario + '\'' +
+                '}';
     }
 }
